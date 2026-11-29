@@ -172,7 +172,7 @@ tests and 6,400 asserts, of which 2% had a message. So:
 - **Budget only what should fall.** Diffra budgets increases, so every evaluated metric is a count
   where lower is better: violations, assertions without a message, exemptions. Totals such as tests
   and assertions are reported beside them but never budgeted. The rules file and its consequences
-  are in [docs/interventions.md](docs/interventions.md#5-baseline-and-ratchet).
+  are in [docs/baseline-and-measurement.md](docs/baseline-and-measurement.md#baseline-and-ratchet).
 
 ## Findings an agent can act on
 
@@ -194,7 +194,7 @@ raises. The headline measures:
   mutant.
 
 Each intervention is switched on only after a baseline for its measure exists. Details are in
-[docs/interventions.md](docs/interventions.md#6-measurement).
+[docs/baseline-and-measurement.md](docs/baseline-and-measurement.md#measurement).
 
 ## Deliberate first-version limits
 

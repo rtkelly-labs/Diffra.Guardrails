@@ -92,4 +92,3 @@ comparison.
 - **Decision rule.** An intervention stays if its measure moved in the expected direction over two
   windows without the mutation score of new tests falling. Otherwise it is removed and the result
   is written down. A negative result is a result.
-

@@ -24,6 +24,8 @@ evidence. Read `VISION.md` first, then `docs/interventions.md` and `docs/adapter
 ## Repository workflow
 
 - Pull requests only, squash-merged, with linear history. Never commit to `main`.
+- Docs say what is true now. Plans, phases and progress stay out of the repository, per the
+  repo-docs standard in `rtkelly-labs/foundations` (`docs/repo-docs.md`).
 - Pull request titles follow Conventional Commits (`feat:`, `fix:`, `docs:`, `ci:` and so on).
 - Pin every GitHub Action to a full 40-character commit SHA, with the tag in a trailing comment.
 - No `.sh` or `.ps1` scripts. Repository tooling is C#: a .NET file-based app (`dotnet run tool.cs`)

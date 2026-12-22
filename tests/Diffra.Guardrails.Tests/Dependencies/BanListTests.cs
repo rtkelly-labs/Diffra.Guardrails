@@ -72,6 +72,41 @@ public class BanListTests
     }
 
     [Theory]
+    [InlineData("<<<<<<< HEAD\nNUGET\n    Moq (4.0)\n")]
+    [InlineData("NUGET\n  remote: https://api.nuget.org/v3/index.json\n    Fine (1.0)\n=======\n    Moq (4.0)\n")]
+    [InlineData("NUGET\n    Moq 4.0\n")]
+    public void A_damaged_paket_lock_is_an_error_not_a_pass(string text)
+    {
+        // Arrange
+        var root = Directory.CreateTempSubdirectory("diffra-deps-").FullName;
+        File.WriteAllText(Path.Combine(root, "banned.dependencies"), "nuget Moq // reason\n");
+        File.WriteAllText(Path.Combine(root, "paket.lock"), text);
+
+        // Act
+        var exit = DepsCommand.Run(["check", "--root", root], new StringWriter(), new StringWriter());
+
+        // Assert
+        exit.Should().Be(2, because: "lines that cannot be read may hold the banned package");
+    }
+
+    [Fact]
+    public void A_project_with_a_banned_package_name_is_not_a_package()
+    {
+        // Arrange
+        var root = Directory.CreateTempSubdirectory("diffra-deps-").FullName;
+        File.WriteAllText(Path.Combine(root, "banned.dependencies"), "nuget Moq // reason\n");
+        File.WriteAllText(
+            Path.Combine(root, "project.assets.json"),
+            "{ \"targets\": { \"net10.0\": { \"Moq/1.0.0\": { \"type\": \"project\" } } } }");
+
+        // Act
+        var exit = DepsCommand.Run(["check", "--root", root], new StringWriter(), new StringWriter());
+
+        // Assert
+        exit.Should().Be(0, because: "the repository's own project is not the banned package");
+    }
+
+    [Theory]
     [InlineData("[]")]
     [InlineData("{ \"tools\": { \"moq\": { \"version\": 4 } } }")]
     [InlineData("{ \"tools\"")]

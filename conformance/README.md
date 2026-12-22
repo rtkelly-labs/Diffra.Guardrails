@@ -4,7 +4,8 @@ Each case is one test, written once in every supported language, plus the findin
 must report for it. A language is supported when its adapter reports exactly the expected findings
 for every case. A rule changes here first, then in each adapter.
 
-Status: skeleton. There is no checker in this repository yet. The cases are data only.
+Status: the C# checker for DFG7xx and DFG8xx runs every case. No checker for DFG1xx is in this
+repository yet, so those findings are data only.
 
 ## Layout
 
@@ -50,6 +51,8 @@ adapter must apply them the same way.
 3. DFG106 reports every assertion without a message: an error where the API has a message slot,
    a warning where it has none. DFG107 only scores messages that exist.
 4. DFG108 reports the line of each `if`, loop or `try` statement in the test body.
+5. DFG701 is on the line that names the test, and reports no block. When it fires, DFG702 to DFG704
+   have nothing to report. A test with an assertion that cannot fail gets DFG702, not DFG703.
 
 ## Cases
 
@@ -58,10 +61,20 @@ adapter must apply them the same way.
 | 001-marked-small-test | The target shape: markers, one Act statement, one assertion with a message | none |
 | 002-two-assertions-without-messages | Assertion Roulette: two checks in one Assert, no messages | DFG105, DFG106 ×2 |
 | 003-unmarked-test-with-a-loop | No markers; a loop where a data-driven test belongs | DFG101, DFG108 |
+| 701-no-assertion | The result is printed, not checked | DFG701 |
+| 702-assertion-in-a-helper | The check is in a helper in the same file | none |
+| 703-value-compared-with-itself | Both sides are the same expression | DFG702 |
+| 704-only-checks-presence | Any result at all passes | DFG703 warning |
+| 705-swallowed-assertion | A catch-all handler hides the failure | DFG108, DFG704 |
+| 801-fixed-sleep | Waits 200 ms for background work | DFG801 |
+| 802-wall-clock | The expected value is today's date | DFG802 |
+| 803-unseeded-randomness | The input differs on every run | DFG803 |
+
+Cases for DFG7xx and DFG8xx are numbered from 701 and 801, apart from the DFG1xx sequence.
 
 ## Adding a case
 
-1. Pick the next number and a name that says what the test shows.
+1. Pick the next number in the family's sequence and a name that says what the test shows.
 2. Write the test in every language, keeping the same statement order so the shapes match.
 3. Write `expected.json`. Take line numbers from the files (for example with `grep -n`), not by eye.
 4. CI checks that the JSON parses. The adapters' own CI checks the findings.

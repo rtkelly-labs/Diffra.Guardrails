@@ -1,0 +1,16 @@
+{
+  "case": "702-assertion-in-a-helper",
+  "summary": "The check lives in a helper in the same file. The test does assert, so there is no finding.",
+  "size": "small",
+  "files": {
+    "python": "test_case.py",
+    "csharp": "CaseTests.cs",
+    "typescript": "case.test.ts"
+  },
+  "test": {
+    "python": "test_a_discount_code_reduces_the_total",
+    "csharp": "BasketTests.A_discount_code_reduces_the_total",
+    "typescript": "a discount code reduces the total"
+  },
+  "findings": []
+}

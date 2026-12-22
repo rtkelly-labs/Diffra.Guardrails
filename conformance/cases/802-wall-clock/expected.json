@@ -1,0 +1,23 @@
+{
+  "case": "802-wall-clock",
+  "summary": "The expected value comes from the machine clock, so the result depends on when the test runs.",
+  "size": "small",
+  "files": {
+    "python": "test_case.py",
+    "csharp": "CaseTests.cs",
+    "typescript": "case.test.ts"
+  },
+  "test": {
+    "python": "test_a_receipt_carries_its_date",
+    "csharp": "BasketTests.A_receipt_carries_its_date",
+    "typescript": "a receipt carries its date"
+  },
+  "findings": [
+    {
+      "rule": "DFG802",
+      "block": "Assert",
+      "line": { "python": 14, "csharp": 17, "typescript": 12 },
+      "fix": "Give the code a fixed time, or a clock the test controls."
+    }
+  ]
+}

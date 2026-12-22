@@ -1,0 +1,24 @@
+{
+  "case": "704-only-checks-presence",
+  "summary": "The only assertion is that a result exists, so any result at all passes.",
+  "size": "small",
+  "files": {
+    "python": "test_case.py",
+    "csharp": "CaseTests.cs",
+    "typescript": "case.test.ts"
+  },
+  "test": {
+    "python": "test_a_discount_code_gives_a_receipt",
+    "csharp": "BasketTests.A_discount_code_gives_a_receipt",
+    "typescript": "a discount code gives a receipt"
+  },
+  "findings": [
+    {
+      "rule": "DFG703",
+      "severity": "warning",
+      "block": "Assert",
+      "line": { "python": 12, "csharp": 17, "typescript": 12 },
+      "fix": "Assert on what the value holds, not only that it is there."
+    }
+  ]
+}

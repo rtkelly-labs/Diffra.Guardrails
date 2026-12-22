@@ -1,0 +1,23 @@
+{
+  "case": "803-unseeded-randomness",
+  "summary": "The input differs on every run and is not recorded, so a failure cannot be repeated.",
+  "size": "small",
+  "files": {
+    "python": "test_case.py",
+    "csharp": "CaseTests.cs",
+    "typescript": "case.test.ts"
+  },
+  "test": {
+    "python": "test_the_total_is_the_price_of_one_item",
+    "csharp": "BasketTests.The_total_is_the_price_of_one_item",
+    "typescript": "the total is the price of one item"
+  },
+  "findings": [
+    {
+      "rule": "DFG803",
+      "block": "Arrange",
+      "line": { "python": 8, "csharp": 11, "typescript": 6 },
+      "fix": "Pass a fixed seed, or write the values out."
+    }
+  ]
+}

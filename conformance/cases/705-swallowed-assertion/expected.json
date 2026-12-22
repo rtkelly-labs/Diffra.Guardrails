@@ -1,0 +1,29 @@
+{
+  "case": "705-swallowed-assertion",
+  "summary": "A catch-all handler around the assertion catches its failure too, so the test always passes.",
+  "size": "small",
+  "files": {
+    "python": "test_case.py",
+    "csharp": "CaseTests.cs",
+    "typescript": "case.test.ts"
+  },
+  "test": {
+    "python": "test_a_discount_code_reduces_the_total",
+    "csharp": "BasketTests.A_discount_code_reduces_the_total",
+    "typescript": "a discount code reduces the total"
+  },
+  "findings": [
+    {
+      "rule": "DFG108",
+      "block": "Assert",
+      "line": { "python": 12, "csharp": 17, "typescript": 12 },
+      "fix": "Use the Act & Assert form to check the exception."
+    },
+    {
+      "rule": "DFG704",
+      "block": "Assert",
+      "line": { "python": 13, "csharp": 19, "typescript": 13 },
+      "fix": "Let the assertion throw. To check an exception, use the assertion made for it."
+    }
+  ]
+}

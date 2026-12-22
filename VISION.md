@@ -136,12 +136,16 @@ so a looser budget always has to be asked for. Declared sizes drift: Trautsch an
 measure a test's real size (by recording whether it opens a socket, starts a process or touches the
 disk), the measured size wins.
 
-**Later families** are listed for direction only and are not committed: 2xx test doubles (mocking the
-unit under test, asserting on a stub's own setup); 3xx assertion strength (tautologies, asserts that
-cannot fail, snapshots that cover everything); 4xx test data (Mystery Guest, unexplained literals);
-5xx timing (sleeps, wall-clock dependence, unseeded randomness, which Google's flaky-test reports
-and Gruber et al., ICST 2021, rank among the main causes of flakiness). Each family needs a failure
-mode often seen in generated tests, with a precise definition, before it becomes a rule.
+**Assertion strength (7xx)** finds tests that check nothing: no assertion, one that cannot fail, one
+whose failure is swallowed. **Steadiness (8xx)** finds results that depend on a fixed wait, the
+machine's clock or unseeded randomness, which Google's flaky-test reports and Gruber et al., ICST
+2021, rank among the main causes of flakiness. Neither needs markers, so both can be checked over an
+existing suite first. C# has them; see [docs/test-strength.md](docs/test-strength.md).
+
+**Later families** are listed for direction only and are not committed: test doubles (mocking the
+unit under test, asserting on a stub's own setup) and test data (Mystery Guest, unexplained
+literals). Each needs a failure mode often seen in generated tests, with a precise definition, before
+it becomes a rule and takes a number.
 
 **Dependency policy (6xx)** is the one family that does not look at tests. DFG601 fails a build that
 resolves a banned package version, such as one under a commercial licence, directly or

@@ -1,0 +1,23 @@
+{
+  "case": "701-no-assertion",
+  "summary": "The Assert block only prints the result, so the test passes whatever the code does, short of throwing.",
+  "size": "small",
+  "files": {
+    "python": "test_case.py",
+    "csharp": "CaseTests.cs",
+    "typescript": "case.test.ts"
+  },
+  "test": {
+    "python": "test_a_discount_code_reduces_the_total",
+    "csharp": "BasketTests.A_discount_code_reduces_the_total",
+    "typescript": "a discount code reduces the total"
+  },
+  "findings": [
+    {
+      "rule": "DFG701",
+      "block": null,
+      "line": { "python": 4, "csharp": 8, "typescript": 4 },
+      "fix": "Assert on what the code returned or changed, or delete the test."
+    }
+  ]
+}

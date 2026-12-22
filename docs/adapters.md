@@ -4,7 +4,7 @@ An adapter brings one language under the DFG rules. It reads test files, never r
 findings in one shared format. This page defines what an adapter must answer, what it must emit, and
 which existing linter rules it reuses instead of rebuilding.
 
-Status: proposal. No adapter lives in this repository yet.
+Status: proposal. The C# checker for [test strength](test-strength.md) is the only adapter code here.
 
 ## The six questions
 
@@ -135,6 +135,7 @@ payloads:
 | --- | --- | --- | --- |
 | Structure | `test-structure-v1` | Per file, per rule: DFG101–DFG106 and DFG108 error counts | Yes, fail on any absolute increase |
 | Score | `test-structure-score-v1` | Per file: DFG107 count, DFG106 warnings, exemptions per rule | Yes, warn on any absolute increase |
+| Strength | `test-strength-v1` | Per file: DFG701–DFG704 and DFG801–DFG803 counts | Yes, warn on any absolute increase, because it holds DFG703 warnings |
 | Totals | `test-structure-totals-v1` | Tests, assertions, assertions with a message, by size | No; reported beside the Delta only |
 
 ```json
@@ -187,7 +188,7 @@ in which block) is a build in every language, because no existing tool knows abo
 | DFG107 message quality | Build | Build | Build |
 | DFG108 no control flow | Build | Build | Partial reuse. `vitest/no-conditional-in-test` flags `if` statements only. Until the plugin exists, core `no-restricted-syntax` scoped to test files can ban loops, `try` and `switch` |
 | Act & Assert form | Reuse PT012 (one simple statement in a `raises` block) and PT011 (`raises` too broad) | Build | Build |
-| Test has an assertion at all | Build (falls out of DFG105 counting) | Reuse SonarAnalyzer S2699 where Sonar runs | Reuse `vitest/expect-expect` |
+| DFG701 test has an assertion at all | Build (falls out of DFG105 counting) | Built: helpers in other files count, which SonarAnalyzer S2699 needs configuration for | Reuse `vitest/expect-expect` |
 
 Notes:
 

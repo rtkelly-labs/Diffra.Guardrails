@@ -1,0 +1,23 @@
+{
+  "case": "801-fixed-sleep",
+  "summary": "The test waits a fixed time for background work: too short on a busy machine, wasted on a quick one.",
+  "size": "small",
+  "files": {
+    "python": "test_case.py",
+    "csharp": "CaseTests.cs",
+    "typescript": "case.test.ts"
+  },
+  "test": {
+    "python": "test_an_abandoned_basket_expires",
+    "csharp": "BasketTests.An_abandoned_basket_expires",
+    "typescript": "an abandoned basket expires"
+  },
+  "findings": [
+    {
+      "rule": "DFG801",
+      "block": "Arrange",
+      "line": { "python": 9, "csharp": 12, "typescript": 7 },
+      "fix": "Wait for the condition itself, or give the code a clock the test controls."
+    }
+  ]
+}

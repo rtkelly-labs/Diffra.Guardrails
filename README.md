@@ -8,7 +8,7 @@ assertion says why it matters. Each language's checker reports findings an agent
 counts them as [Diffra](https://github.com/rtkelly-labs/Diffra) evidence so test quality cannot
 quietly get worse.
 
-Status: design. The banned dependency check is the only part built so far.
+Status: early. The banned dependency check and the C# test strength check are built; the rest is design.
 
 - [VISION.md](VISION.md): what this is, the rules, and why.
 - [docs/interventions.md](docs/interventions.md): templates, agent hooks, CI, wrappers, the
@@ -18,3 +18,5 @@ Status: design. The banned dependency check is the only part built so far.
 - [conformance/](conformance/README.md): the cases every adapter must agree on.
 - [docs/dependencies.md](docs/dependencies.md): `deps check`, which fails a build that resolves a
   banned package (rules DFG601–DFG602).
+- [docs/test-strength.md](docs/test-strength.md): `tests check`, which finds C# tests that check nothing or
+  depend on the clock, a fixed wait or unseeded randomness (rules DFG701–DFG704 and DFG801–DFG803).

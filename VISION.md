@@ -57,6 +57,13 @@ Logic and Mystery Guest (Meszaros, *xUnit Test Patterns*, 2007). Open-ended advi
 clear tests" does not reach a model at the moment it writes the test. A rule that checks the shape,
 and that the agent reads as a finding in its own loop, does.
 
+The approach is the one Mark Seemann argues for languages in
+[Less is more: language features](https://blog.ploeh.dk/2015/04/13/less-is-more-language-features/):
+taking the right feature away does not stop you writing valid programs; it stops you writing some
+invalid ones. Each rule here takes away one shape a test can have, so the shape left is the one
+worth reviewing. An agent takes whatever path a codebase allows, so the constraint has to be
+aggressive and checked, not a style guide.
+
 The research sets honest limits on the claim:
 
 - **Smells predict cost more than missed bugs.** Studies of test smells, including PyNose (Wang et

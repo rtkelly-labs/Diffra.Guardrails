@@ -138,7 +138,7 @@ public static class DepsCommand
                     throw new FileNotFoundException($"--graph {graph}: no such file.");
                 }
 
-                if (Path.GetFileName(full) is not (GraphReaders.AssetsFile or GraphReaders.PaketLock or GraphReaders.ToolManifest))
+                if (!GraphReaders.IsGraphFile(Path.GetFileName(full)))
                 {
                     throw new FormatException(
                         $"--graph {graph}: not a {GraphReaders.AssetsFile}, {GraphReaders.PaketLock} or {GraphReaders.ToolManifest}.");

@@ -8,7 +8,7 @@ assertion says why it matters. Each language's checker reports findings an agent
 counts them as [Diffra](https://github.com/rtkelly-labs/Diffra) evidence so test quality cannot
 quietly get worse.
 
-Status: design. Nothing is built in this repository yet.
+Status: design. The banned dependency check is the only part built so far.
 
 - [VISION.md](VISION.md): what this is, the rules, and why.
 - [docs/interventions.md](docs/interventions.md): templates, agent hooks, CI, wrappers, the

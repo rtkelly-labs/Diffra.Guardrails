@@ -89,8 +89,8 @@ public static class DepsCommand
             if (files.Count == 0)
             {
                 error.WriteLine(
-                    $"deps check: no {GraphReaders.AssetsFile}, {GraphReaders.PaketLock} or {GraphReaders.ToolManifest} "
-                    + "found under the root. Restore first (dotnet restore or paket install); an unrestored "
+                    $"deps check: no {GraphReaders.AssetsFile} or {GraphReaders.PaketLock} found under the root."
+                    + " Restore first (dotnet restore or paket install); an unrestored "
                     + "repository is not evidence of a clean one.");
                 return 2;
             }

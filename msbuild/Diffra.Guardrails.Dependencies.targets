@@ -21,6 +21,8 @@
   <PropertyGroup>
     <DiffraGuardrailsDepsMode Condition="'$(DiffraGuardrailsDepsMode)' == ''">report</DiffraGuardrailsDepsMode>
     <DiffraGuardrailsBanFile Condition="'$(DiffraGuardrailsBanFile)' == ''">$([MSBuild]::GetPathOfFileAbove('banned.dependencies', '$(MSBuildProjectDirectory)'))</DiffraGuardrailsBanFile>
+    <!-- The check runs in the ban file's directory, so a path relative to the project must be made absolute. -->
+    <DiffraGuardrailsBanFile Condition="'$(DiffraGuardrailsBanFile)' != ''">$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(DiffraGuardrailsBanFile)'))</DiffraGuardrailsBanFile>
     <DiffraGuardrailsCommand Condition="'$(DiffraGuardrailsCommand)' == ''">dotnet tool run diffra-guardrails</DiffraGuardrailsCommand>
   </PropertyGroup>
 

@@ -144,10 +144,8 @@ repos:
 - **It reads what is on disk.** `project.assets.json` reflects the last restore, not the project
   file being committed, so restore before committing a package change. `paket.lock` and
   `dotnet-tools.json` are committed files and are always current.
-- **A fresh clone is not checked.** With no graph file the command exits 2 and the commit is
-  blocked, which says to restore first. But the local tool manifest that installs the tool is
-  itself a graph file, so in such a repository an unrestored project is not reported: only the
-  manifest is checked, and the hook passes.
+- **A fresh clone is blocked, not passed.** Until something is restored the command exits 2 and says
+  to restore first.
 
 There is no edit-time hook for this family. An edit to a project file changes nothing the check can
 see until the next restore, and the build-time targets above already report at that point.

@@ -1,7 +1,10 @@
 namespace Diffra.Guardrails.Core.Dependencies;
 
-/// <summary>A resolved package: one version per graph, with the line it appears on in the graph file.</summary>
-public sealed record ResolvedPackage(string Id, string Version, int Line)
+/// <summary>
+/// A resolved package: one version per graph, with the line it appears on in the graph file. A referenced
+/// project has a node of its own, so paths can start at it, but it is not a package and no ban applies to it.
+/// </summary>
+public sealed record ResolvedPackage(string Id, string Version, int Line, bool IsProject = false)
 {
     public string Display => $"{Id} {Version}";
 }
@@ -22,7 +25,7 @@ public sealed class DependencyGraph(string path)
     /// <summary>False when the direct dependencies are unknown (a paket.lock with no paket.dependencies).</summary>
     public bool RootsKnown { get; set; } = true;
 
-    public IEnumerable<ResolvedPackage> Packages => _packages.Values;
+    public IEnumerable<ResolvedPackage> Packages => _packages.Values.Where(p => !p.IsProject);
 
     public void Add(ResolvedPackage package) => _packages.TryAdd(package.Id, package);
 

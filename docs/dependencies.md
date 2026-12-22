@@ -118,9 +118,10 @@ does. Copy it into the repository and import it from `Directory.Build.targets`:
 - **A missing tool is not a finding.** Exit 1 counts as findings only when the output names a
   DFG6xx rule; a `dotnet tool run` that cannot find the tool also exits 1. When the check cannot
   run, report mode says so and carries on, and gate mode fails.
-- **A clean result is stamped for the day.** The stamp in `obj/` is named by the UTC date
-  and the ban file's path, so a no-op build skips the check until the graph or the ban file changes, and an exemption that expires
-  is still caught the next day. Findings are never stamped, so they print on every build.
+- **A clean result is stamped for the day.** The stamp in `obj/` is named by the UTC date and the
+  ban file's path, so a no-op build skips the check until the graph or the ban file changes, and an
+  exemption that expires is still caught the next day. Findings are never stamped, so they print on
+  every build.
 
 ## Before a commit
 

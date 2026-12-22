@@ -20,7 +20,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Diffra.Guardrails.Core/Diffra.Guardrails.Core.csproj" />
-    <ProjectReference Include="../../src/Diffra.Guardrails.CSharp/Diffra.Guardrails.CSharp.csproj" />
     <ProjectReference Include="../../src/Diffra.Guardrails.Tool/Diffra.Guardrails.Tool.csproj" />
   </ItemGroup>
 </Project>

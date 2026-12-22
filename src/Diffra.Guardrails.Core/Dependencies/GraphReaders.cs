@@ -10,6 +10,8 @@ public static partial class GraphReaders
     public const string PaketLock = "paket.lock";
     public const string ToolManifest = "dotnet-tools.json";
 
+    public static bool IsGraphFile(string name) => name is AssetsFile or PaketLock or ToolManifest;
+
     /// <summary>
     /// One graph per restore target. Targets are per framework and per runtime, so the same
     /// package appears several times; the check deduplicates findings by file, package and version.

@@ -1,3 +1,4 @@
+using System.Runtime.Versioning;
 using Diffra.Guardrails.Core.Dependencies;
 using Diffra.Guardrails.Tool;
 
@@ -52,6 +53,58 @@ public class BanListTests
 
         // Assert
         exit.Should().Be(2, because: "an unrestored repository is not evidence of a clean one");
+    }
+
+    [Fact]
+    public void A_tool_manifest_does_not_make_an_unrestored_project_pass()
+    {
+        // Arrange
+        var root = Directory.CreateTempSubdirectory("diffra-deps-").FullName;
+        File.WriteAllText(Path.Combine(root, "banned.dependencies"), "nuget Moq // reason\n");
+        File.WriteAllText(Path.Combine(root, "dotnet-tools.json"), "{ \"tools\": {} }");
+        File.WriteAllText(Path.Combine(root, "Pricing.csproj"), "<Project />");
+
+        // Act
+        var exit = DepsCommand.Run(["check", "--root", root], new StringWriter(), new StringWriter());
+
+        // Assert
+        exit.Should().Be(2, because: "the project's packages were never looked at");
+    }
+
+    [Theory]
+    [InlineData("[]")]
+    [InlineData("{ \"tools\": { \"moq\": { \"version\": 4 } } }")]
+    [InlineData("{ \"tools\"")]
+    public void A_graph_file_of_the_wrong_shape_is_an_error_not_a_crash(string manifest)
+    {
+        // Arrange
+        var root = Directory.CreateTempSubdirectory("diffra-deps-").FullName;
+        File.WriteAllText(Path.Combine(root, "banned.dependencies"), "nuget Moq // reason\n");
+        File.WriteAllText(Path.Combine(root, "dotnet-tools.json"), manifest);
+
+        // Act
+        var exit = DepsCommand.Run(["check", "--root", root], new StringWriter(), new StringWriter());
+
+        // Assert
+        exit.Should().Be(2, because: "a file that cannot be read must not pass or look like a finding");
+    }
+
+    [Fact]
+    [UnsupportedOSPlatform("windows")]
+    public void A_directory_that_cannot_be_read_stops_the_run()
+    {
+        // Arrange
+        Assert.SkipWhen(OperatingSystem.IsWindows() || Environment.IsPrivilegedProcess, "needs a directory this user cannot read");
+        var root = Directory.CreateTempSubdirectory("diffra-deps-").FullName;
+        File.WriteAllText(Path.Combine(root, "banned.dependencies"), "nuget Moq // reason\n");
+        File.WriteAllText(Path.Combine(root, "paket.lock"), "NUGET\n    Fine (1.0)\n");
+        File.SetUnixFileMode(Directory.CreateDirectory(Path.Combine(root, "closed")).FullName, UnixFileMode.None);
+
+        // Act
+        var exit = DepsCommand.Run(["check", "--root", root], new StringWriter(), new StringWriter());
+
+        // Assert
+        exit.Should().Be(2, because: "a graph file in there would be skipped without a word");
     }
 
     [Fact]

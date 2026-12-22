@@ -65,8 +65,11 @@ nuget Moq >= 4.20.0 < 4.20.2 // SponsorLink in 4.20.0 and 4.20.1
 to the root). Symbolic links are not followed. A finding is reported once per graph file, package
 and version, with the shortest path from a direct dependency.
 
-`project.assets.json` exists only after a restore. **When no graph file is found the command exits
-2**, because an unrestored repository is not evidence of a clean one. The summary on standard error
+`project.assets.json` exists only after a restore. **The command exits 2 when there is no graph
+file, or when there are project files but no `project.assets.json` or `paket.lock`**, because an
+unrestored repository is not evidence of a clean one. It does not notice one unrestored project
+beside restored ones, so restore the whole solution first. A directory it cannot read is also exit 2;
+leave it out with `--exclude`. The summary on standard error
 gives the number of bans, graph files and package versions checked, so a run that read nothing is
 visible.
 

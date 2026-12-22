@@ -10,9 +10,9 @@ quietly get worse.
 
 Status: design. Nothing is built in this repository yet.
 
-- [VISION.md](VISION.md): what this is, the rules, and why.
-- [docs/interventions.md](docs/interventions.md): templates, agent hooks, CI, wrappers, the
-  ratchet, and how to tell whether any of it helps.
+- [docs/interventions.md](docs/interventions.md): templates, agent hooks, CI and wrappers.
+- [docs/baseline-and-measurement.md](docs/baseline-and-measurement.md): the ratchet, and how to tell
+  whether any of it helps.
 - [docs/adapters.md](docs/adapters.md): what a language adapter must do, and which existing linter
   rules it reuses.
 - [conformance/](conformance/README.md): the cases every adapter must agree on.

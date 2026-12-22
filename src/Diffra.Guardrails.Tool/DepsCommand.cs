@@ -93,8 +93,8 @@ public static class DepsCommand
             if (files.Count == 0)
             {
                 error.WriteLine(
-                    $"deps check: no {GraphReaders.AssetsFile}, {GraphReaders.PaketLock} or {GraphReaders.ToolManifest} "
-                    + "found under the root. Restore first (dotnet restore or paket install); an unrestored "
+                    $"deps check: no {GraphReaders.AssetsFile} or {GraphReaders.PaketLock} found under the root."
+                    + " Restore first (dotnet restore or paket install); an unrestored "
                     + "repository is not evidence of a clean one.");
                 return 2;
             }
@@ -138,7 +138,7 @@ public static class DepsCommand
                     throw new FileNotFoundException($"--graph {graph}: no such file.");
                 }
 
-                if (Path.GetFileName(full) is not (GraphReaders.AssetsFile or GraphReaders.PaketLock or GraphReaders.ToolManifest))
+                if (!GraphReaders.IsGraphFile(Path.GetFileName(full)))
                 {
                     throw new FormatException(
                         $"--graph {graph}: not a {GraphReaders.AssetsFile}, {GraphReaders.PaketLock} or {GraphReaders.ToolManifest}.");

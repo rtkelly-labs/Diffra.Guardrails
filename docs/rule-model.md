@@ -7,7 +7,9 @@ language that can check it. This page covers the code structure behind the rules
 The questions an adapter answers, and what it emits, are in [adapters.md](adapters.md); where the
 checks run is in [interventions.md](interventions.md).
 
-Status: proposal. Nothing here is built. It is informed by a review of
+Status: proposal. Nothing here is built, including the parts of the design this page relies on:
+`ingest --sarif`, scoping tests as `new`, `changed` or `untouched`, and the `exclude` setting are
+all planned. It is informed by a review of
 [dotnet-slopwatch](https://github.com/Aaronontheweb/dotnet-slopwatch), a .NET tool that detects LLM
 reward hacking in code, and says what to borrow and what to leave.
 
@@ -39,10 +41,10 @@ There are two extension points for syntax rules. Both are internal interfaces fo
 | `IAdapter` | language | Answers the [six questions](adapters.md#the-six-questions) and returns a language-neutral model of a file: tests, statements, assertions, comments and, for `code` rules, declarations, each with a line number |
 | `IGuardrailRule` | DFG ID | Reads that model and returns findings. It never sees a syntax tree |
 
-A test rule's input is the block model from [PLAN.md](../PLAN.md#layout): which line sits in which
+A test rule's input is the block model: which line sits in which
 marker block, plus the tests and assertions an adapter found. A code rule's input is a declaration
 model: types and their members, property accessors, catch clauses, lambdas and local assignments.
-That part of the model is defined by the first code rule that needs each element, not up front. The model also carries the scope of
+That part of the model is defined by the first code rule that needs each element, not up front. The model will also carry the scope of
 each test (`new`, `changed` or `untouched`), so a rule decides whether a finding is gated from data
 it is given and never runs git itself.
 
@@ -103,7 +105,7 @@ tree for F#. The Python checker has no semantic model, so semantic rules are not
 - **It reaches Diffra by ingestion.** The CLI is syntax-only, so in the target design it never
   runs a semantic rule. The first C# checker (#7) still emits them from name matching in syntax;
   issue #17 moves them onto the semantic model. The
-  build's SARIF goes through `ingest --sarif` ([interventions](interventions.md#4-wrappers)) into
+  build's SARIF will go through the planned `ingest --sarif` ([interventions](interventions.md#4-wrappers)) into
   the same payload. The edit-time hook does not see semantic findings; the IDE and the build do.
 - **It uses the semantic model.** A semantic rule that matches type names in syntax gives wrong
   answers on aliases, same-named local types and types declared in another file. If a syntax match
@@ -121,7 +123,7 @@ there is nothing to lock.
 - **Retired IDs are never reused.** A test holds the list of retired IDs and fails if any rule
   claims one. This makes the rule in [AGENTS.md](../AGENTS.md#agent-instructions) a check.
 - **`list-rules`** prints each rule's ID, public `message` and `fix` text, scope, host class and
-  gate, straight from the registry. The finding text table in [PLAN.md](../PLAN.md#finding-text) then lives in one place
+  gate, straight from the registry. The finding text then lives in one place
   in code, and docs and agent instructions can be generated from it rather than copied.
 
 ## Staging
@@ -133,17 +135,17 @@ it is the internal structure, not a public surface.
 - `IAdapter` and `IGuardrailRule` stay `internal`. No NuGet package exposes them.
 - They may become public once a third adapter lands without any change to the contract. Until
   then, a contract change is cheap because nobody outside depends on it.
-- Until then, other tools come in through **ingestion**, not plugins. `ingest --sarif` already maps
+- Until then, other tools come in through **ingestion**, not plugins. The planned `ingest --sarif` maps
   analyzer output onto the finding shape ([interventions](interventions.md#4-wrappers)). The same
-  path takes another tool's JSON, such as slopwatch's `--output json`, and records it as Diffra
+  path would take another tool's JSON, such as slopwatch's `--output json`, and record it as Diffra
   evidence under its own methodology. The tool's rules stay its own; Guardrails does not re-host
   them.
 
 ## Borrow from slopwatch
 
 **Diff-scoped context.** Slopwatch's `DetectionContext.IsLineInScope` answers whether a line is in
-added or modified lines of the diff. Guardrails already scopes tests as `new`, `changed` or
-`untouched`. Keep that, and put it in the model the rule receives, so every rule asks one question
+added or modified lines of the diff. The Guardrails design scopes tests as `new`, `changed`
+or `untouched`. Keep that when it is built, and put it in the model the rule receives, so every rule asks one question
 and no rule reads a diff.
 
 **Finding identity that ignores line numbers.** Slopwatch hashes the rule ID, the relative path and
@@ -156,6 +158,11 @@ Notes from slopwatch's own code:
   inside a multiline string.
 - Where a test's qualified name is stable, prefer it to a snippet. Two tests with the same snippet
   then stay distinct.
+- Neither form separates identical findings in one test, such as the same assertion without a
+  message written twice. Count them: the identity is the rule, path and test (or snippet) plus an
+  occurrence number, given in source order. Compare the counts with the baseline, so adding a third
+  copy reports one new finding and removing one reports one fixed finding. Which copy is the new one
+  cannot be told apart, and does not matter.
 
 **Checking the justification on an exemption.** An exemption already needs a reason
 ([adapters.md](adapters.md#exemptions)). Slopwatch also checks the reason: a minimum length,
@@ -194,10 +201,8 @@ project-wide suppression that [adapters.md](adapters.md#exemptions) says the CI 
 the repository's own config shows how readily it is used. Guardrails exempts one rule at one site,
 inline, with a reason, and counts it.
 
-One existing feature looks similar and is not. `exclude` in `diffra-guardrails.json`
-([PLAN.md](../PLAN.md#rule-details-the-design-leaves-open)) lists files the CLI never treats as
-test files, such as `conformance/**`, whose files break the rules on purpose. It removes code from
-scope; it does not silence a rule. Keep it that narrow, and do not use it to hide a failing suite.
+One planned feature looks similar and is not. The planned `exclude` setting in
+`diffra-guardrails.json` lists files the CLI will never treat as test files, such as `conformance/**`, whose files break the rules on purpose. It removes code from scope; it does not silence a rule. Keep it that narrow, and do not use it to hide a failing suite.
 
 **A committed local baseline file.** Slopwatch keeps baselined findings in a file in the repository.
 Anyone who can edit the repository can edit that file in the same change that adds the finding.

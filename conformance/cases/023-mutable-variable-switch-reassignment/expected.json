@@ -15,8 +15,8 @@
   "findings": [
     {
       "rule": "DFG205",
-      "block": "Act",
-      "line": { "python": 6, "csharp": 14, "typescript": 8 },
+      "block": null,
+      "line": { "python": 2, "csharp": 9, "typescript": 4 },
       "fix": "Initialize 'label' directly using a switch expression, ternary expression, or return early."
     }
   ]

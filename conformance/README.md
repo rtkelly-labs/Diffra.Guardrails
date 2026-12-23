@@ -51,7 +51,9 @@ adapter must apply them the same way.
    on the first assertion past the first one.
 3. DFG106 reports every assertion without a message: an error where the API has a message slot,
    a warning where it has none. DFG107 only scores messages that exist.
-4. DFG108 reports the line of each `if`, loop or `try` statement in the test body.
+4. DFG108 reports the line of each `if`, `switch`, loop or `try` statement in the test body, including
+   inside lambdas. A case about another rule keeps such code in a helper outside the test, unless the
+   DFG108 finding is part of what it shows.
 
 ## Cases
 
@@ -62,9 +64,9 @@ adapter must apply them the same way.
 | 003-unmarked-test-with-a-loop | No markers; a loop where a data-driven test belongs | DFG101, DFG108 |
 | 004-property-getter-with-linq | Property getter with LINQ query and collection allocation | DFG201 |
 | 005-collection-add-mutation | In-place collection mutation instead of functional transformation | DFG202 |
-| 006-broad-exception-swallowed | Catch-all exception swallowing without filter or rethrow | DFG203 |
+| 006-broad-exception-swallowed | Catch-all exception swallowing without filter or rethrow | DFG203, DFG108 |
 | 007-non-static-pure-lambda | Non-static lambda capturing no outer variables | DFG204 |
-| 008-mutable-variable-if-reassignment | Mutable variable reassigned across conditional branches | DFG205 |
+| 008-mutable-variable-if-reassignment | Mutable variable reassigned across conditional branches | DFG205, DFG108 |
 | 009-property-getter-with-control-flow | Property getter with loop and multi-statement computation | DFG201 |
 | 010-collection-remove-mutation | In-place collection mutation with Remove | DFG202 |
 | 011-clean-functional-pipeline | Pure functional test obeying all structural and functional rules | none |
@@ -75,7 +77,7 @@ adapter must apply them the same way.
 | 016-clean-computed-property | Clean computed property with simple arithmetic (no false positive) | none |
 | 017-collection-clear-mutation | In-place collection mutation with Clear | DFG202 |
 | 018-clean-collection-expression | Pure collection expression combining arrays (no false positive) | none |
-| 019-bare-catch-all | Bare catch-all block swallowing faults | DFG203 |
+| 019-bare-catch-all | Bare catch-all block swallowing faults | DFG203, DFG108 |
 | 020-clean-rethrow-exception | Catch with bare throw rethrow (no false positive) | none |
 | 021-non-static-local-function | Non-static local function capturing no state | DFG204 |
 | 022-clean-static-lambda | Static lambda guaranteeing zero closure allocation (no false positive) | none |

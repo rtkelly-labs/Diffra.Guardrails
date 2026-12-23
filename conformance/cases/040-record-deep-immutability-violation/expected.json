@@ -16,7 +16,7 @@
     {
       "rule": "DFG401",
       "block": null,
-      "line": { "python": 11, "csharp": 11, "typescript": 9 },
+      "line": { "python": 10, "csharp": 11, "typescript": 9 },
       "fix": "Make type an immutable record or value type, or use an immutable collection."
     }
   ]

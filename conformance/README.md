@@ -52,8 +52,7 @@ adapter must apply them the same way.
 3. DFG106 reports every assertion without a message: an error where the API has a message slot,
    a warning where it has none. DFG107 only scores messages that exist.
 4. DFG108 reports the line of each `if`, `switch`, loop or `try` statement in the test body, including
-   inside lambdas. A case about another rule keeps such code in a helper outside the test, unless the
-   DFG108 finding is part of what it shows.
+   inside lambdas and local functions. An `else if` or `elif` chain is one branch, reported once.
 
 ## Cases
 
@@ -81,7 +80,7 @@ adapter must apply them the same way.
 | 020-clean-rethrow-exception | Catch with bare throw rethrow (no false positive) | none |
 | 021-non-static-local-function | Non-static local function capturing no state | DFG204 |
 | 022-clean-static-lambda | Static lambda guaranteeing zero closure allocation (no false positive) | none |
-| 023-mutable-variable-switch-reassignment | Mutable variable reassigned across switch statement | DFG205 |
+| 023-mutable-variable-switch-reassignment | Mutable variable reassigned across switch statement | DFG205, DFG108 |
 | 024-clean-switch-expression | Single assignment via switch expression (no false positive) | none |
 | 025-misspelt-marker-order | Marker misspelt as Arange | DFG102 |
 | 026-act-budget-exceeded | Act block in small test contains two statements | DFG103 |
@@ -89,7 +88,7 @@ adapter must apply them the same way.
 | 028-property-getter-new-collection | Property getter instantiating new List | DFG201 |
 | 029-collection-sort-mutation | In-place collection mutation via Sort | DFG202 |
 | 030-scoped-builder-allowed | Scoped builder producing immutable collection (no false positive) | none |
-| 031-rethrow-losing-stack-trace | Rethrow using explicit identifier throw ex | DFG203 |
+| 031-rethrow-losing-stack-trace | Rethrow using explicit identifier throw ex, inside a lambda | DFG203, DFG108 |
 | 032-lambda-capturing-this-allowed | Lambda capturing instance state this (no false positive) | none |
 | 033-clean-early-return | Early return flow avoiding mutable reassignment (no false positive) | none |
 | 034-contract-with-method | Contract type declares method instead of domain function | DFG301 |

@@ -1,6 +1,10 @@
 import { expect, test } from "vitest";
 
-function labelFor(status: number): string {
+test("switch statement mutates procedural variable", () => {
+  // Arrange
+  const status = 2;
+
+  // Act
   let label: string;
   switch (status) {
     case 1:
@@ -13,15 +17,6 @@ function labelFor(status: number): string {
       label = "Closed";
       break;
   }
-  return label;
-}
-
-test("switch statement mutates procedural variable", () => {
-  // Arrange
-  const status = 2;
-
-  // Act
-  const label = labelFor(status);
 
   // Assert
   expect(label, "status two corresponds to paused").toBe("Paused");

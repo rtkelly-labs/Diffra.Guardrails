@@ -4,8 +4,13 @@ using Xunit;
 
 public class BasketTests
 {
-    private static string LabelFor(int status)
+    [Fact]
+    public void Switch_statement_mutates_procedural_variable()
     {
+        // Arrange
+        var status = 2;
+
+        // Act
         string label;
         switch (status)
         {
@@ -19,18 +24,6 @@ public class BasketTests
                 label = "Closed";
                 break;
         }
-
-        return label;
-    }
-
-    [Fact]
-    public void Switch_statement_mutates_procedural_variable()
-    {
-        // Arrange
-        var status = 2;
-
-        // Act
-        var label = LabelFor(status);
 
         // Assert
         label.Should().Be("Paused", "status two corresponds to paused");

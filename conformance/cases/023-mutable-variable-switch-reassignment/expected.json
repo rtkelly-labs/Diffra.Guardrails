@@ -15,9 +15,15 @@
   "findings": [
     {
       "rule": "DFG205",
-      "block": null,
-      "line": { "python": 2, "csharp": 9, "typescript": 4 },
+      "block": "Act",
+      "line": { "python": 6, "csharp": 14, "typescript": 8 },
       "fix": "Initialize 'label' directly using a switch expression, ternary expression, or return early."
+    },
+    {
+      "rule": "DFG108",
+      "block": "Act",
+      "line": { "python": 7, "csharp": 15, "typescript": 9 },
+      "fix": "Split this test so each branch is its own test."
     }
   ]
 }

@@ -10,6 +10,8 @@ public static partial class GraphReaders
     public const string PaketLock = "paket.lock";
     public const string ToolManifest = "dotnet-tools.json";
 
+    public static bool IsGraphFile(string name) => name is AssetsFile or PaketLock or ToolManifest;
+
     /// <summary>
     /// One graph per restore target. Targets are per framework and per runtime, so the same
     /// package appears several times; the check deduplicates findings by file, package and version.
@@ -49,8 +51,9 @@ public static partial class GraphReaders
                 }
 
                 var id = entry.Name[..slash];
-                graph.Add(new ResolvedPackage(id, entry.Name[(slash + 1)..], LineOf(lines, $"\"{entry.Name}\"")));
-                if (entry.Value.TryGetProperty("type", out var type) && type.GetString() == "project")
+                var isProject = entry.Value.TryGetProperty("type", out var type) && type.GetString() == "project";
+                graph.Add(new ResolvedPackage(id, entry.Name[(slash + 1)..], LineOf(lines, $"\"{entry.Name}\""), isProject));
+                if (isProject)
                 {
                     graph.AddRoot(id);
                 }
@@ -105,6 +108,11 @@ public static partial class GraphReaders
             var line = lines[i].TrimEnd('\r');
             if (line.Length > 0 && !char.IsWhiteSpace(line[0]))
             {
+                if (!LockHeading().IsMatch(line))
+                {
+                    throw Unreadable(i);
+                }
+
                 if (line.StartsWith("GROUP ", StringComparison.Ordinal))
                 {
                     group = line["GROUP ".Length..].Trim();
@@ -135,9 +143,16 @@ public static partial class GraphReaders
             {
                 graph.AddEdge(current, dependency.Groups["id"].Value);
             }
+            else if (line.StartsWith("    ", StringComparison.Ordinal) && line.Trim().Length > 0)
+            {
+                throw Unreadable(i);
+            }
         }
 
         return graphs;
+
+        // A skipped line, such as a merge conflict marker, would be a silent pass.
+        FormatException Unreadable(int index) => new($"{path}:{index + 1}: not a paket.lock line: '{lines[index].Trim()}'.");
     }
 
     /// <summary>Tools in a <c>dotnet-tools.json</c> manifest. Neither restore graph includes them.</summary>
@@ -195,6 +210,10 @@ public static partial class GraphReaders
     [GeneratedRegex(@"^ {4}(?<id>[^\s(]+) \((?<version>[^)]+)\)")]
     private static partial Regex LockPackage();
 
-    [GeneratedRegex(@"^ {6}(?<id>[^\s(]+) ")]
+    [GeneratedRegex(@"^ {6}(?<id>[^\s(]+)")]
     private static partial Regex LockDependency();
+
+    // NUGET, GROUP Name, RESTRICTION: == net8.0, IMPORT-TARGETS: FALSE
+    [GeneratedRegex(@"^[A-Z][A-Z_-]*(:|\s|$)")]
+    private static partial Regex LockHeading();
 }

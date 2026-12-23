@@ -22,6 +22,9 @@
     <DiffraGuardrailsDepsMode Condition="'$(DiffraGuardrailsDepsMode)' == ''">report</DiffraGuardrailsDepsMode>
     <DiffraGuardrailsBanFile Condition="'$(DiffraGuardrailsBanFile)' == ''">$([MSBuild]::GetPathOfFileAbove('banned.dependencies', '$(MSBuildProjectDirectory)'))</DiffraGuardrailsBanFile>
     <DiffraGuardrailsCommand Condition="'$(DiffraGuardrailsCommand)' == ''">dotnet tool run diffra-guardrails</DiffraGuardrailsCommand>
+    <!-- Absolute, as the check runs in the ban file's directory. A property of its own, as -p: on the command line cannot be reassigned. -->
+    <_DiffraDepsBans Condition="'$(DiffraGuardrailsBanFile)' != ''">$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(DiffraGuardrailsBanFile)'))</_DiffraDepsBans>
+    <_DiffraDepsStamp>$(MSBuildProjectExtensionsPath)diffra-guardrails-deps.$([System.DateTime]::UtcNow.ToString('yyyy-MM-dd')).$([MSBuild]::StableStringHash('$(_DiffraDepsBans)')).stamp</_DiffraDepsStamp>
   </PropertyGroup>
 
   <!--
@@ -32,18 +35,17 @@
   -->
   <Target Name="DiffraGuardrailsCheckDependencies"
           AfterTargets="ResolvePackageAssets"
-          Condition="'$(DiffraGuardrailsDepsMode)' != 'off' and '$(DesignTimeBuild)' != 'true' and '$(DiffraGuardrailsBanFile)' != '' and '$(ProjectAssetsFile)' != '' and Exists('$(ProjectAssetsFile)')"
-          Inputs="$(ProjectAssetsFile);$(DiffraGuardrailsBanFile)"
-          Outputs="$(MSBuildProjectExtensionsPath)diffra-guardrails-deps.$([System.DateTime]::UtcNow.ToString('yyyy-MM-dd')).stamp">
+          Condition="'$(DiffraGuardrailsDepsMode)' != 'off' and '$(DesignTimeBuild)' != 'true' and '$(_DiffraDepsBans)' != '' and '$(ProjectAssetsFile)' != '' and Exists('$(ProjectAssetsFile)')"
+          Inputs="$(ProjectAssetsFile);$(_DiffraDepsBans)"
+          Outputs="$(_DiffraDepsStamp)">
     <Error Condition="'$(DiffraGuardrailsDepsMode)' != 'report' and '$(DiffraGuardrailsDepsMode)' != 'gate'"
            Text="DiffraGuardrailsDepsMode is '$(DiffraGuardrailsDepsMode)'; use report, gate or off." />
 
     <PropertyGroup>
-      <_DiffraDepsStamp>$(MSBuildProjectExtensionsPath)diffra-guardrails-deps.$([System.DateTime]::UtcNow.ToString('yyyy-MM-dd')).stamp</_DiffraDepsStamp>
-      <_DiffraDepsRoot>$([System.IO.Path]::GetDirectoryName('$(DiffraGuardrailsBanFile)'))</_DiffraDepsRoot>
+      <_DiffraDepsRoot>$([System.IO.Path]::GetDirectoryName('$(_DiffraDepsBans)'))</_DiffraDepsRoot>
     </PropertyGroup>
 
-    <Exec Command="$(DiffraGuardrailsCommand) deps check --root &quot;$(_DiffraDepsRoot)&quot; --bans &quot;$(DiffraGuardrailsBanFile)&quot; --graph &quot;$(ProjectAssetsFile)&quot;"
+    <Exec Command="$(DiffraGuardrailsCommand) deps check --root &quot;$(_DiffraDepsRoot)&quot; --bans &quot;$(_DiffraDepsBans)&quot; --graph &quot;$(ProjectAssetsFile)&quot;"
           WorkingDirectory="$(_DiffraDepsRoot)"
           IgnoreExitCode="true"
           IgnoreStandardErrorWarningFormat="true"

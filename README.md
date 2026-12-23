@@ -8,13 +8,13 @@ assertion says why it matters. Each language's checker reports findings an agent
 counts them as [Diffra](https://github.com/rtkelly-labs/Diffra) evidence so test quality cannot
 quietly get worse.
 
-Status: design. The banned dependency check is the only part built so far.
+Status: early. The banned dependency check and a first C# checker are built; the rest is design.
 
 - [VISION.md](VISION.md): what this is, the rules, and why.
-- [docs/interventions.md](docs/interventions.md): templates, agent hooks, CI, wrappers, the
-  ratchet, and how to tell whether any of it helps.
-- [docs/adapters.md](docs/adapters.md): what a language adapter must do, and which existing linter
-  rules it reuses.
-- [conformance/](conformance/README.md): the cases every adapter must agree on.
+- [docs/](docs/README.md): documentation index organized by language and tool with progressive disclosure.
+- [docs/rules/](docs/rules/README.md): test structure (DFG1xx), functional architecture (DFG2xx), contract purity (DFG3xx), deep immutability (DFG4xx), and algebraic types & exhaustive matching (DFG5xx) rule specifications.
+- [docs/csharp/](docs/csharp/README.md): C# Roslyn analyzer, functional guidance, and performance tuning.
+- [docs/tool/](docs/tool/README.md): CLI runner, agent hooks, CI ratchet, and Diffra payloads.
+- [conformance/](conformance/README.md): the 45 conformance cases every adapter must agree on.
 - [docs/dependencies.md](docs/dependencies.md): `deps check`, which fails a build that resolves a
   banned package (rules DFG601–DFG602).

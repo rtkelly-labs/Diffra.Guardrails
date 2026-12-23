@@ -8,6 +8,7 @@
     <ToolCommandName>diffra-guardrails</ToolCommandName>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../Diffra.Guardrails.CSharp/Diffra.Guardrails.CSharp.csproj" />
     <ProjectReference Include="../Diffra.Guardrails.Core/Diffra.Guardrails.Core.csproj" />
   </ItemGroup>
 </Project>

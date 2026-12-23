@@ -95,16 +95,16 @@ public class DeepImmutabilityAndUnionAnalyzerTests
             document,
             targetDiag,
             (action, _) => actions.Add(action),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         var codeFixProvider = new DFG402MakePropertyInitCodeFixProvider();
         await codeFixProvider.RegisterCodeFixesAsync(fixContext);
 
         Assert.NotEmpty(actions);
-        var operations = await actions[0].GetOperationsAsync(CancellationToken.None);
+        var operations = await actions[0].GetOperationsAsync(TestContext.Current.CancellationToken);
         var applyChanges = operations.OfType<ApplyChangesOperation>().Single();
         var updatedDoc = applyChanges.ChangedSolution.GetDocument(document.Id)!;
-        var updatedSource = (await updatedDoc.GetTextAsync()).ToString();
+        var updatedSource = (await updatedDoc.GetTextAsync(TestContext.Current.CancellationToken)).ToString();
 
         Assert.Contains("public decimal Amount { get; init; }", updatedSource);
     }
@@ -135,16 +135,16 @@ public class DeepImmutabilityAndUnionAnalyzerTests
             document,
             targetDiag,
             (action, _) => actions.Add(action),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         var codeFixProvider = new DFG403TimeProviderCodeFixProvider();
         await codeFixProvider.RegisterCodeFixesAsync(fixContext);
 
         Assert.NotEmpty(actions);
-        var operations = await actions[0].GetOperationsAsync(CancellationToken.None);
+        var operations = await actions[0].GetOperationsAsync(TestContext.Current.CancellationToken);
         var applyChanges = operations.OfType<ApplyChangesOperation>().Single();
         var updatedDoc = applyChanges.ChangedSolution.GetDocument(document.Id)!;
-        var updatedSource = (await updatedDoc.GetTextAsync()).ToString();
+        var updatedSource = (await updatedDoc.GetTextAsync(TestContext.Current.CancellationToken)).ToString();
 
         Assert.Contains("TimeProvider.System.GetUtcNow()", updatedSource);
     }

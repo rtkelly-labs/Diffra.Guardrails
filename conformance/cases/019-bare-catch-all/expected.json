@@ -18,6 +18,12 @@
       "block": "Act",
       "line": { "python": 11, "csharp": 18, "typescript": 11 },
       "fix": "Catch a specific exception type, add an exception filter ('when (...)'), or rethrow with 'throw;' to preserve diagnostic flow."
+    },
+    {
+      "rule": "DFG108",
+      "block": "Act",
+      "line": { "python": 9, "csharp": 14, "typescript": 9 },
+      "fix": "Use the Act & Assert form to check the exception."
     }
   ]
 }

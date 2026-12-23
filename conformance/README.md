@@ -6,7 +6,8 @@ for every case. A semantic rule's findings bind only hosts with a semantic model
 [Scope and host class](../docs/rules/README.md#3-scope-and-host-class)); a host without one reports
 those cases as not checked. A rule changes here first, then in each adapter.
 
-Status: skeleton. There is no checker in this repository yet. The cases are data only.
+Status: the C# checker in this repository runs every case in its tests. There is no Python or
+TypeScript checker yet.
 
 ## Layout
 
@@ -51,7 +52,8 @@ adapter must apply them the same way.
    on the first assertion past the first one.
 3. DFG106 reports every assertion without a message: an error where the API has a message slot,
    a warning where it has none. DFG107 only scores messages that exist.
-4. DFG108 reports the line of each `if`, loop or `try` statement in the test body.
+4. DFG108 reports the line of each `if`, `switch`, loop or `try` statement in the test body, including
+   inside lambdas and local functions. An `else if` or `elif` chain is one branch, reported once.
 
 ## Cases
 
@@ -62,9 +64,9 @@ adapter must apply them the same way.
 | 003-unmarked-test-with-a-loop | No markers; a loop where a data-driven test belongs | DFG101, DFG108 |
 | 004-property-getter-with-linq | Property getter with LINQ query and collection allocation | DFG201 |
 | 005-collection-add-mutation | In-place collection mutation instead of functional transformation | DFG202 |
-| 006-broad-exception-swallowed | Catch-all exception swallowing without filter or rethrow | DFG203 |
+| 006-broad-exception-swallowed | Catch-all exception swallowing without filter or rethrow | DFG203, DFG108 |
 | 007-non-static-pure-lambda | Non-static lambda capturing no outer variables | DFG204 |
-| 008-mutable-variable-if-reassignment | Mutable variable reassigned across conditional branches | DFG205 |
+| 008-mutable-variable-if-reassignment | Mutable variable reassigned across conditional branches | DFG205, DFG108 |
 | 009-property-getter-with-control-flow | Property getter with loop and multi-statement computation | DFG201 |
 | 010-collection-remove-mutation | In-place collection mutation with Remove | DFG202 |
 | 011-clean-functional-pipeline | Pure functional test obeying all structural and functional rules | none |
@@ -75,11 +77,11 @@ adapter must apply them the same way.
 | 016-clean-computed-property | Clean computed property with simple arithmetic (no false positive) | none |
 | 017-collection-clear-mutation | In-place collection mutation with Clear | DFG202 |
 | 018-clean-collection-expression | Pure collection expression combining arrays (no false positive) | none |
-| 019-bare-catch-all | Bare catch-all block swallowing faults | DFG203 |
+| 019-bare-catch-all | Bare catch-all block swallowing faults | DFG203, DFG108 |
 | 020-clean-rethrow-exception | Catch with bare throw rethrow (no false positive) | none |
 | 021-non-static-local-function | Non-static local function capturing no state | DFG204 |
 | 022-clean-static-lambda | Static lambda guaranteeing zero closure allocation (no false positive) | none |
-| 023-mutable-variable-switch-reassignment | Mutable variable reassigned across switch statement | DFG205 |
+| 023-mutable-variable-switch-reassignment | Mutable variable reassigned across switch statement | DFG205, DFG108 |
 | 024-clean-switch-expression | Single assignment via switch expression (no false positive) | none |
 | 025-misspelt-marker-order | Marker misspelt as Arange | DFG102 |
 | 026-act-budget-exceeded | Act block in small test contains two statements | DFG103 |
@@ -87,7 +89,7 @@ adapter must apply them the same way.
 | 028-property-getter-new-collection | Property getter instantiating new List | DFG201 |
 | 029-collection-sort-mutation | In-place collection mutation via Sort | DFG202 |
 | 030-scoped-builder-allowed | Scoped builder producing immutable collection (no false positive) | none |
-| 031-rethrow-losing-stack-trace | Rethrow using explicit identifier throw ex | DFG203 |
+| 031-rethrow-losing-stack-trace | Rethrow using explicit identifier throw ex, inside a lambda | DFG203, DFG108 |
 | 032-lambda-capturing-this-allowed | Lambda capturing instance state this (no false positive) | none |
 | 033-clean-early-return | Early return flow avoiding mutable reassignment (no false positive) | none |
 | 034-contract-with-method | Contract type declares method instead of domain function | DFG301 |

@@ -406,19 +406,20 @@ public static class CSharpChecker
                 Fix: RuleContracts.DFG101.Fix));
         }
 
-        // DFG108: Loops or control flow in test body
-        var loops = method.Body.Statements.Where(static s => s is ForStatementSyntax or ForEachStatementSyntax or WhileStatementSyntax).ToList();
-        foreach (var loop in loops)
+        // DFG108: control flow anywhere in the test body, including lambdas and local functions
+        foreach (var statement in method.Body.DescendantNodes().OfType<StatementSyntax>())
         {
-            var line = loop.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
+            if (DescribeControlFlow(statement) is not { } text) continue;
+
+            var line = statement.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
             findings.Add(new Finding(
                 Rule: RuleContracts.DFG108.Rule,
                 Path: filePath,
                 Line: line,
                 EndLine: line,
-                Block: null,
-                Message: RuleContracts.DFG108.LoopMessage,
-                Fix: RuleContracts.DFG108.LoopFix));
+                Block: DetermineBlock(statement),
+                Message: text.Message,
+                Fix: text.Fix));
         }
 
         // Inspect statements under markers
@@ -528,6 +529,18 @@ public static class CSharpChecker
             }
         }
     }
+
+    private static (string Message, string Fix)? DescribeControlFlow(StatementSyntax statement) => statement switch
+    {
+        // An else-if chain is one branch, reported at its first 'if'.
+        IfStatementSyntax { Parent: ElseClauseSyntax } => null,
+        IfStatementSyntax or SwitchStatementSyntax =>
+            (RuleContracts.DFG108.ConditionalMessage, RuleContracts.DFG108.ConditionalFix),
+        ForStatementSyntax or CommonForEachStatementSyntax or WhileStatementSyntax or DoStatementSyntax =>
+            (RuleContracts.DFG108.LoopMessage, RuleContracts.DFG108.LoopFix),
+        TryStatementSyntax => (RuleContracts.DFG108.TryMessage, RuleContracts.DFG108.TryFix),
+        _ => null
+    };
 
     private static bool IsAssertionStatement(StatementSyntax statement)
     {

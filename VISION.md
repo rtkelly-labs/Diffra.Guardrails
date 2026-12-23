@@ -31,6 +31,13 @@ remediating the code requires costly context switching and rework.
 agents directly into the Pit of Success.** By delivering instant, actionable constraints at the
 exact moment code is authored, the right architecture becomes the natural default.
 
+The approach is the one Mark Seemann argues for languages in
+[Less is more: language features](https://blog.ploeh.dk/2015/04/13/less-is-more-language-features/):
+taking the right feature away does not stop you writing valid programs; it stops you writing some
+invalid ones. Each rule here takes away one shape that code can have, so the shape left is the one
+worth reviewing. An agent takes whatever path a codebase allows, so the constraint has to be
+aggressive and checked, not a style guide.
+
 ---
 
 ## 2. A Multi-Language Suite of Packages
@@ -102,6 +109,8 @@ A foundational architectural invariant of Diffra Guardrails is to **fit natively
 ## 3. Rule Families
 
 Every package in the suite checks one unified catalog of canonical rules, split into five families.
+A sixth, dependency policy, reads resolved dependency graphs instead of source and is described after
+them.
 Each rule states its scope (test code only, or all code) and its host class (checked from syntax by
 every host, or only by hosts with a semantic model); see
 [Scope and host class](docs/rules/README.md#3-scope-and-host-class).
@@ -218,6 +227,13 @@ Turns pattern matching exhaustiveness into a full-time compile-time invariant an
   union hierarchies, enums, and discriminated unions, guaranteeing unhandled variants cause compiler errors.
 - **DFG502 (Pure Domain Functions):** Domain operations must be pure static functions returning new state
   rather than mutating instance fields.
+
+### Dependency Policy (`DFG6xx`)
+
+This is the one family that does not look at source code. DFG601 fails a build that resolves a banned
+package version, such as one under a commercial licence, directly or transitively; DFG602 fails one
+whose exemption from a ban has expired. It reads restore and Paket lock files, so it has one
+implementation, not an adapter per language. See [docs/dependencies.md](docs/dependencies.md).
 
 ---
 

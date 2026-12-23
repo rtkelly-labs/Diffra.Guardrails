@@ -10,6 +10,8 @@ public class BasketTests
     {
         // Arrange
         var basket = new Basket();
+
+        // Act & Assert
         Action act = () =>
         {
             try
@@ -22,7 +24,6 @@ public class BasketTests
             }
         };
 
-        // Act & Assert
         act.Should().Throw<Exception>("rethrow triggers exception");
     }
 }

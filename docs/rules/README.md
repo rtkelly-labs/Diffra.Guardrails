@@ -8,7 +8,7 @@ Diffra Guardrails provides deterministic structural boundaries across testing st
 
 ## 1. Rule Organization & Progressive Disclosure
 
-The rule catalogue is structured across five rule families:
+The rule catalogue is structured across five rule families that check source, plus dependency policy (DFG6xx):
 
 ```mermaid
 flowchart TD
@@ -73,6 +73,7 @@ flowchart TD
 * **[DFG3xx: Contract & Data Purity Rules](dfg3xx-contract-and-data-purity.md)**: Segregation of pure data schemas from behavior, immutability, and boundary scoping.
 * **[DFG4xx: Deep Immutability & Type Safety Rules](dfg4xx-deep-immutability.md)**: Deep immutability in records, mandatory init setters in domain models, and banned non-deterministic APIs (`DateTime.Now`, task blocking).
 * **[DFG5xx: Algebraic Types & Exhaustive Matching](dfg5xx-algebraic-types.md)**: Full-time compile-time exhaustive pattern matching banning discard `_` on closed union types, and pure domain functions.
+* **[DFG6xx: Dependency Policy](../dependencies.md)**: Banned package versions and expired exemptions. It reads resolved dependency graphs, not source, so style bundles do not apply to it.
 * **[Architectural Style Bundles](style-bundles.md)**: Configurable rule profiles balancing pure functional idioms with compiler hot-path performance requirements.
 
 ---

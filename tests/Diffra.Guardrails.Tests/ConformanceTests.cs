@@ -55,7 +55,8 @@ public class ConformanceTests
         var expectedCSharpRules = expectedFindings
             .Select(f => (
                 Rule: f!["rule"]!.GetValue<string>(),
-                Line: f["line"]!["csharp"]!.GetValue<int>()))
+                Line: f["line"]!["csharp"]!.GetValue<int>(),
+                Block: f["block"]?.GetValue<string>()))
             .OrderBy(f => f.Line)
             .ThenBy(f => f.Rule)
             .ToList();
@@ -63,16 +64,12 @@ public class ConformanceTests
         var actualCSharpRules = actualFindings
             .Select(f => (
                 Rule: f.Rule,
-                Line: f.Line))
+                Line: f.Line,
+                Block: f.Block))
             .OrderBy(f => f.Line)
             .ThenBy(f => f.Rule)
             .ToList();
 
-        Assert.Equal(expectedCSharpRules.Count, actualCSharpRules.Count);
-        for (var i = 0; i < expectedCSharpRules.Count; i++)
-        {
-            Assert.Equal(expectedCSharpRules[i].Rule, actualCSharpRules[i].Rule);
-            Assert.Equal(expectedCSharpRules[i].Line, actualCSharpRules[i].Line);
-        }
+        Assert.Equal(expectedCSharpRules, actualCSharpRules);
     }
 }

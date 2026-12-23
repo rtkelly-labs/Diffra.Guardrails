@@ -1,6 +1,6 @@
 # Diffra Guardrails CLI Tool (`diffra-guardrails`)
 
-Status: Active. Conforms to [VISION.md](../../VISION.md) and [PLAN.md](../../PLAN.md).
+Status: Active. Conforms to [VISION.md](../../VISION.md).
 
 `Diffra.Guardrails.Tool` is the cross-language command-line entry point for running Diffra Guardrails checks, generating editor diagnostics for AI agents, and emitting Diffra metrics ratchet payloads.
 

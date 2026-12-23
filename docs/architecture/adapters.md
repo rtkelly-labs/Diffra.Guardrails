@@ -95,7 +95,7 @@ the CI action.
 ### Findings
 
 One JSON object per finding, the same in every language. The CLI wrapper
-([interventions](interventions.md#4-wrappers)) reads these and renders them as text for an agent,
+([interventions](../interventions.md#4-wrappers)) reads these and renders them as text for an agent,
 GitHub annotations or a job summary.
 
 ```json
@@ -208,7 +208,7 @@ Notes:
 A language is supported when:
 
 1. its adapter reports exactly the expected findings for every case in the
-   [conformance corpus](../conformance/README.md);
+   [conformance corpus](../../conformance/README.md);
 2. it emits the finding JSON and the three payloads above;
 3. its exemption form is documented in this page and counted;
 4. it has a recommended configuration for the complementary rules in the table.

@@ -84,7 +84,7 @@ The DFG1xx rule family enforces structural constraints on the physical shape of 
 * **Intent**: A failure message written only to satisfy DFG106 says nothing. This scores messages that restate the expression, contain the expected literal, use a generic phrase, or are under three words.
 * **Message**: `This failure message {reason}.`
 * **Fix**: `Say what behaviour broke, not what the values were.`
-* `{reason}` is one of the values listed under DFG107 in [PLAN.md](../../PLAN.md#finding-text).
+* `{reason}` is one of: `restates the assertion`, `contains the expected value`, `is a generic phrase`, `is under three words`.
 
 ---
 

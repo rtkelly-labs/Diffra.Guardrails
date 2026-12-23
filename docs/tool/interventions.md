@@ -1,6 +1,6 @@
 # Interventions
 
-The rules in [VISION.md](../VISION.md) say what a good test looks like. This page is about getting
+The rules in [VISION.md](../../VISION.md) say what a good test looks like. This page is about getting
 there by default. A rule that only fires in CI reaches an agent after it has finished and moved on,
 which is the most expensive moment to learn anything. Each layer below moves the rule earlier, or
 makes the result cheaper to act on, or shows whether it worked.
@@ -119,7 +119,7 @@ toolchain install would cost more minutes than the check.
   the action writes the first ten and one `::notice` pointing to the job summary for the rest.
 - **Job summary.** Gated findings with their fixes; the score change by rule, and the files whose
   counts rose; each exemption added in the pull request with its reason.
-- **Diffra payload.** The three payloads from [docs/adapters.md](adapters.md#the-diffra-metrics-payload)
+- **Diffra payload.** The three payloads from [docs/architecture/adapters.md](../architecture/adapters.md#the-diffra-metrics-payload)
   are uploaded as one artifact on every run. A run on `main` is the trusted baseline for later pull
   requests. `diffra collect --commit` gets the pull request's head SHA, not `github.sha`, which on
   `pull_request` events is a synthetic merge commit.

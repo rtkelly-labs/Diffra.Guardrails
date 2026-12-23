@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace Diffra.Guardrails.Core.Dependencies;
 
 /// <summary>The outcome of one check: findings, plus counts that show what was actually examined.</summary>
@@ -18,19 +20,24 @@ public static class DependencyCheck
 
     private static readonly string[] SkippedDirectories = [".git", "node_modules"];
 
-    /// <summary>Graph files under <paramref name="root"/>, as paths relative to it with forward slashes.</summary>
+    /// <summary>
+    /// Graph files under <paramref name="root"/>, as paths relative to it with forward slashes. Empty when there
+    /// are projects but no restore output: the tool manifest alone must not make an unrestored repository pass.
+    /// A directory that cannot be read is an error for the same reason.
+    /// </summary>
     public static IReadOnlyList<string> Discover(string root, IReadOnlyCollection<string> excludes)
     {
         var found = new List<string>();
         var pending = new Stack<string>([root]);
-        var options = new EnumerationOptions { AttributesToSkip = FileAttributes.ReparsePoint, IgnoreInaccessible = true };
+        var options = new EnumerationOptions { AttributesToSkip = FileAttributes.ReparsePoint, IgnoreInaccessible = false };
+        bool projects = false, restored = false;
         while (pending.Count > 0)
         {
             var directory = pending.Pop();
             foreach (var sub in Directory.EnumerateDirectories(directory, "*", options))
             {
                 var relative = Relative(root, sub);
-                if (!SkippedDirectories.Contains(System.IO.Path.GetFileName(sub)) && !IsExcluded(relative, excludes))
+                if (!SkippedDirectories.Contains(Path.GetFileName(sub)) && !IsExcluded(relative, excludes))
                 {
                     pending.Push(sub);
                 }
@@ -38,17 +45,24 @@ public static class DependencyCheck
 
             foreach (var file in Directory.EnumerateFiles(directory, "*", options))
             {
-                var name = System.IO.Path.GetFileName(file);
-                if (name is GraphReaders.AssetsFile or GraphReaders.PaketLock or GraphReaders.ToolManifest
-                    && !IsExcluded(Relative(root, file), excludes))
+                var relative = Relative(root, file);
+                if (IsExcluded(relative, excludes))
                 {
-                    found.Add(Relative(root, file));
+                    continue;
+                }
+
+                var name = Path.GetFileName(file);
+                projects |= Path.GetExtension(name) is ".csproj" or ".fsproj" or ".vbproj";
+                restored |= name is GraphReaders.AssetsFile or GraphReaders.PaketLock;
+                if (GraphReaders.IsGraphFile(name))
+                {
+                    found.Add(relative);
                 }
             }
         }
 
         found.Sort(StringComparer.Ordinal);
-        return found;
+        return projects && !restored ? [] : found;
     }
 
     public static IReadOnlyList<DependencyGraph> Read(string root, IEnumerable<string> relativePaths)
@@ -56,17 +70,17 @@ public static class DependencyCheck
         var graphs = new List<DependencyGraph>();
         foreach (var relative in relativePaths)
         {
-            var full = System.IO.Path.Combine(root, relative);
+            var full = Path.Combine(root, relative);
             var text = File.ReadAllText(full);
             try
             {
-                switch (System.IO.Path.GetFileName(relative))
+                switch (Path.GetFileName(relative))
                 {
                     case GraphReaders.AssetsFile:
                         graphs.AddRange(GraphReaders.ReadAssets(text, relative));
                         break;
                     case GraphReaders.PaketLock:
-                        var dependencies = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(full)!, "paket.dependencies");
+                        var dependencies = Path.Combine(Path.GetDirectoryName(full)!, "paket.dependencies");
                         graphs.AddRange(GraphReaders.ReadPaketLock(text, relative, File.Exists(dependencies) ? File.ReadAllText(dependencies) : null));
                         break;
                     default:
@@ -74,9 +88,10 @@ public static class DependencyCheck
                         break;
                 }
             }
-            catch (System.Text.Json.JsonException e)
+            catch (Exception e) when (e is JsonException or InvalidOperationException)
             {
-                throw new FormatException($"{relative}: not valid JSON ({e.Message})", e);
+                // InvalidOperationException: valid JSON with a value of another kind than the file format has.
+                throw new FormatException($"{relative}: cannot be read as a graph file ({e.Message})", e);
             }
         }
 
@@ -122,9 +137,7 @@ public static class DependencyCheck
                     continue;
                 }
 
-                var finding = active is not null
-                    ? BannedFinding(graph, package, active, banFile)
-                    : ExpiredFinding(graph, package, expired!, banFile);
+                var finding = Finding(graph, package, (active ?? expired)!, banFile);
                 if (!findings.TryGetValue(key, out var existing) || IsShorter(finding.Via, existing.Via))
                 {
                     findings[key] = finding;
@@ -144,36 +157,25 @@ public static class DependencyCheck
     private static bool IsShorter(IReadOnlyList<string> candidate, IReadOnlyList<string> existing) =>
         candidate.Count > 0 && (existing.Count == 0 || candidate.Count < existing.Count);
 
-    private static DependencyFinding BannedFinding(DependencyGraph graph, ResolvedPackage package, Ban ban, string banFile)
+    // DFG602 for a ban with an exemption date: only an expired one gets this far.
+    private static DependencyFinding Finding(DependencyGraph graph, ResolvedPackage package, Ban ban, string banFile)
     {
         var via = graph.PathTo(package.Id);
+        var expired = ban.ExemptUntil is not null;
+        var why = expired ? $" and its exemption expired on {ban.ExemptUntil:yyyy-MM-dd}" : $" ({ban.Constraint.Text})";
+        var fix = expired
+            ? $", or review the exemption again and move 'exempt-until' on line {ban.Line} of {banFile} to a new date."
+            : (ban.Constraint.IsAny ? ", or replace it" : $", or move to a version outside '{ban.Constraint.Text}'")
+                + $". To keep it for now, add 'exempt-until: yyyy-MM-dd' to line {ban.Line} of {banFile}.";
         return new DependencyFinding(
-            Banned,
+            expired ? ExemptionExpired : Banned,
             graph.Path,
             package.Line,
             package.Id,
             package.Version,
             via,
-            $"{package.Id} {package.Version} is banned ({ban.Constraint.Text}): {Sentence(ban.Reason)}{Through(via)}",
-            $"Remove the dependency that brings in {package.Id}{Root(via)}"
-                + (ban.Constraint.IsAny ? ", or replace it" : $", or move to a version outside '{ban.Constraint.Text}'")
-                + $". To keep it for now, add 'exempt-until: yyyy-MM-dd' to line {ban.Line} of {banFile}.");
-    }
-
-    private static DependencyFinding ExpiredFinding(DependencyGraph graph, ResolvedPackage package, Ban ban, string banFile)
-    {
-        var via = graph.PathTo(package.Id);
-        return new DependencyFinding(
-            ExemptionExpired,
-            graph.Path,
-            package.Line,
-            package.Id,
-            package.Version,
-            via,
-            $"{package.Id} {package.Version} is banned and its exemption expired on {ban.ExemptUntil:yyyy-MM-dd}: "
-                + $"{Sentence(ban.Reason)}{Through(via)}",
-            $"Remove the dependency that brings in {package.Id}{Root(via)}, or review the exemption again and "
-                + $"move 'exempt-until' on line {ban.Line} of {banFile} to a new date.");
+            $"{package.Id} {package.Version} is banned{why}: {Sentence(ban.Reason)}{Through(via)}",
+            $"Remove the dependency that brings in {package.Id}{Root(via)}{fix}");
     }
 
     private static string Sentence(string reason) => reason.TrimEnd('.') + ".";
@@ -184,7 +186,7 @@ public static class DependencyCheck
     private static string Root(IReadOnlyList<string> via) => via.Count > 1 ? $" ({via[0]})" : "";
 
     private static string Relative(string root, string path) =>
-        System.IO.Path.GetRelativePath(root, path).Replace('\\', '/');
+        Path.GetRelativePath(root, path).Replace('\\', '/');
 
     private static bool IsExcluded(string relative, IReadOnlyCollection<string> excludes) =>
         excludes.Any(e =>

@@ -68,8 +68,11 @@ the tests restore, in report mode: the step prints findings but does not fail th
 to the root). Symbolic links are not followed. A finding is reported once per graph file, package
 and version, with the shortest path from a direct dependency.
 
-`project.assets.json` exists only after a restore. **When no graph file is found the command exits
-2**, because an unrestored repository is not evidence of a clean one. The summary on standard error
+`project.assets.json` exists only after a restore. **The command exits 2 when there is no graph
+file, or when there are project files but no `project.assets.json` or `paket.lock`**, because an
+unrestored repository is not evidence of a clean one. It does not notice one unrestored project
+beside restored ones, so restore the whole solution first. A directory it cannot read is also exit 2;
+leave it out with `--exclude`. The summary on standard error
 gives the number of bans, graph files and package versions checked, so a run that read nothing is
 visible.
 
@@ -147,9 +150,10 @@ does. Copy it into the repository and import it from `Directory.Build.targets`:
 - **A missing tool is not a finding.** Exit 1 counts as findings only when the output names a
   DFG6xx rule; a `dotnet tool run` that cannot find the tool also exits 1. When the check cannot
   run, report mode says so and carries on, and gate mode fails.
-- **A clean result is stamped for the day.** The stamp in `obj/` is named by the UTC date, so a
-  no-op build skips the check until the graph or the ban file changes, and an exemption that expires
-  is still caught the next day. Findings are never stamped, so they print on every build.
+- **A clean result is stamped for the day.** The stamp in `obj/` is named by the UTC date and the
+  ban file's path, so a no-op build skips the check until the graph or the ban file changes, and an
+  exemption that expires is still caught the next day. Findings are never stamped, so they print on
+  every build.
 
 ## Before a commit
 
@@ -173,10 +177,8 @@ repos:
 - **It reads what is on disk.** `project.assets.json` reflects the last restore, not the project
   file being committed, so restore before committing a package change. `paket.lock` and
   `dotnet-tools.json` are committed files and are always current.
-- **A fresh clone is not checked.** With no graph file the command exits 2 and the commit is
-  blocked, which says to restore first. But the local tool manifest that installs the tool is
-  itself a graph file, so in such a repository an unrestored project is not reported: only the
-  manifest is checked, and the hook passes.
+- **A fresh clone is blocked, not passed.** Until something is restored the command exits 2 and says
+  to restore first.
 
 There is no edit-time hook for this family. An edit to a project file changes nothing the check can
 see until the next restore, and the build-time targets above already report at that point.

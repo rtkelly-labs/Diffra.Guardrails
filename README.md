@@ -15,6 +15,8 @@ Status: design. The banned dependency check is the only part built so far.
   ratchet, and how to tell whether any of it helps.
 - [docs/adapters.md](docs/adapters.md): what a language adapter must do, and which existing linter
   rules it reuses.
+- [docs/rule-model.md](docs/rule-model.md): the rule plugin model: adapters, rules, hosts and the
+  registry, and what to borrow from slopwatch.
 - [conformance/](conformance/README.md): the cases every adapter must agree on.
 - [docs/dependencies.md](docs/dependencies.md): `deps check`, which fails a build that resolves a
   banned package (rules DFG601–DFG602).

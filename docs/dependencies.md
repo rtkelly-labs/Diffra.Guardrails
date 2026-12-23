@@ -10,7 +10,7 @@ test files, and it runs once per repository, not per language.
 
 ## Rules
 
-Rule families DFG1xx–DFG5xx are described in the rule specifications pull request; DFG6xx is
+Rule families DFG1xx–DFG5xx are described in the [rule catalogue](rules/README.md); DFG6xx is
 dependency policy.
 
 | ID | Rule | Gate |

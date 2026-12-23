@@ -8,7 +8,7 @@ assertion says why it matters. Each language's checker reports findings an agent
 counts them as [Diffra](https://github.com/rtkelly-labs/Diffra) evidence so test quality cannot
 quietly get worse.
 
-Status: design. Nothing is built in this repository yet.
+Status: design. The banned dependency check is the only part built so far.
 
 - [VISION.md](VISION.md): what this is, the rules, and why.
 - [docs/](docs/README.md): documentation index organized by language and tool with progressive disclosure.
@@ -16,3 +16,5 @@ Status: design. Nothing is built in this repository yet.
 - [docs/csharp/](docs/csharp/README.md): C# Roslyn analyzer, functional guidance, and performance tuning.
 - [docs/tool/](docs/tool/README.md): CLI runner, agent hooks, CI ratchet, and Diffra payloads.
 - [conformance/](conformance/README.md): the 45 conformance cases every adapter must agree on.
+- [docs/dependencies.md](docs/dependencies.md): `deps check`, which fails a build that resolves a
+  banned package (rules DFG601–DFG602).
